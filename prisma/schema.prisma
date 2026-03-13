@@ -1,0 +1,36 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Question {
+  id         String   @id @default(uuid())
+  content    String
+  answer     String?
+  category   String   // e.g., Algebra, Geometry, Calculus
+  difficulty String   // e.g., Easy, Medium, Hard
+  createdAt  DateTime @default(now())
+
+  testItems  TestItem[]
+}
+
+model Test {
+  id         String   @id @default(uuid())
+  createdAt  DateTime @default(now())
+  
+  items      TestItem[]
+}
+
+model TestItem {
+  id         String   @id @default(uuid())
+  testId     String
+  test       Test     @relation(fields: [testId], references: [id])
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id])
+  userAnswer String?  // URL of image or base64
+  skipped    Boolean  @default(false)
+}
